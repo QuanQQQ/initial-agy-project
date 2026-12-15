@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+CI_MODE=0
+if [[ "${1:-}" == "--ci" ]]; then
+  CI_MODE=1
+fi
+
 GODOT_VERSION="4.8-stable"
 GODOT_TEMPLATE_VERSION="4.8.stable"
 GODOT_RELEASE_BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
@@ -11,18 +16,15 @@ touch "$HOME/.bashrc"
 sed -i '/case \$- in/,/esac/d' "$HOME/.bashrc" 2>/dev/null || true
 grep -qxF 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 export PATH="$HOME/.local/bin:$PATH"
+if [[ -n "${GITHUB_PATH:-}" ]]; then
+  echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+fi
 
-# 1. Install system libraries (Godot headless runtime) and asset processing tools
+# 1. Install system libraries (Godot headless runtime) and optional asset processing tools
 APT_PACKAGES=(
   ca-certificates
   curl
   unzip
-  ffmpeg
-  imagemagick
-  optipng
-  pngquant
-  sox
-  libsox-fmt-all
   libfontconfig1
   libxcursor1
   libxinerama1
@@ -32,6 +34,17 @@ APT_PACKAGES=(
   libasound2t64
   libpulse0
 )
+
+if (( CI_MODE == 0 )); then
+  APT_PACKAGES+=(
+    ffmpeg
+    imagemagick
+    optipng
+    pngquant
+    sox
+    libsox-fmt-all
+  )
+fi
 
 MISSING_PACKAGES=()
 for pkg in "${APT_PACKAGES[@]}"; do
@@ -199,21 +212,28 @@ if ! command -v gdlint >/dev/null 2>&1 || ! command -v gdformat >/dev/null 2>&1;
   fi
 fi
 
-# 5. Install Pillow for programmatic sprite/texture processing
-if ! python3 -c "import PIL" >/dev/null 2>&1; then
+# 5. Install Pillow for programmatic sprite/texture processing (dev mode)
+if (( CI_MODE == 0 )) && ! python3 -c "import PIL" >/dev/null 2>&1; then
   echo "Installing Pillow..."
   python3 -m pip install --quiet --upgrade pillow
 fi
 
-# 6. Verify installed tools
+# 6. Install project GUT test addon when present in repository
+if [[ -f "scripts/tools/install_gut.sh" ]]; then
+  bash scripts/tools/install_gut.sh
+fi
+
+# 7. Verify installed tools
 echo "Godot environment ready:"
 echo "  godot:       $(godot --headless --version)"
 echo "  gdlint:      $(gdlint --version)"
 echo "  gdformat:    $(gdformat --version)"
-echo "  ffmpeg:      $(ffmpeg -version | head -n 1)"
-echo "  imagemagick: $(convert -version | head -n 1)"
-echo "  optipng:     $(optipng -version | head -n 1)"
-echo "  pngquant:    $(pngquant --version)"
-echo "  sox:         $(sox --version)"
-echo "  pillow:      $(python3 -c 'import PIL; print(PIL.__version__)')"
+if (( CI_MODE == 0 )); then
+  echo "  ffmpeg:      $(ffmpeg -version | head -n 1)"
+  echo "  imagemagick: $(convert -version | head -n 1)"
+  echo "  optipng:     $(optipng -version | head -n 1)"
+  echo "  pngquant:    $(pngquant --version)"
+  echo "  sox:         $(sox --version)"
+  echo "  pillow:      $(python3 -c 'import PIL; print(PIL.__version__)')"
+fi
 echo "  templates:   ${TEMPLATE_DIR}"

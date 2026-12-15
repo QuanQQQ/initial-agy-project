@@ -1,0 +1,16 @@
+# Godot 4+ specific ignores
+.godot/
+*.translation
+
+# Export builds & temporary verification screenshots
+build/
+screenshots/
+
+# Third-party test addon (installed reproducibly via scripts/tools/install_gut.sh)
+addons/gut/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
