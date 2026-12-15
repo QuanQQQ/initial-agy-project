@@ -1,0 +1,57 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="StarContainer" type="Node2D" parent="."]
+
+[node name="Player" type="Node2D" parent="."]
+position = Vector2(640, 368)
+script = ExtResource("2_player")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
+offset_left = 80.0
+offset_top = 28.0
+offset_right = 1200.0
+offset_bottom = 76.0
+theme_override_constants/separation = 32
+
+[node name="TitleLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "INITIAL AGY GAME"
+
+[node name="ComboLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 20
+text = "STARS  0"
+
+[node name="ScoreLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SCORE  0"
+
+[node name="BestLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.64, 0.74, 0.86, 1)
+theme_override_font_sizes/font_size = 20
+text = "BEST  0"
+
+[node name="HintLabel" type="Label" parent="HUD"]
+offset_left = 80.0
+offset_top = 656.0
+offset_right = 1200.0
+offset_bottom = 696.0
+theme_override_colors/font_color = Color(0.58, 0.69, 0.82, 0.9)
+theme_override_font_sizes/font_size = 16
+text = "WASD / Arrow Keys (or Click & Drag): Move    |    Space: Dash    |    R: Reset"
+horizontal_alignment = 1
